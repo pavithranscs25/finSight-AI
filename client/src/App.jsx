@@ -9,6 +9,7 @@ const Analytics = lazy(() => import('./pages/Analytics.jsx'))
 const Budgets = lazy(() => import('./pages/Budgets.jsx'))
 const Insights = lazy(() => import('./pages/Insights.jsx'))
 const Settings = lazy(() => import('./pages/Settings.jsx'))
+const Login = lazy(() => import('./pages/Login.jsx'))
 
 const pageMeta = {
   '/': ['Good morning, Aarav', 'MONDAY, MARCH 17, 2025'],
@@ -23,6 +24,10 @@ export default function App() {
   const { pathname } = useLocation()
   const [title, eyebrow] = pageMeta[pathname] || pageMeta['/']
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+
+  if (pathname === '/login') {
+    return <Suspense fallback={<div className="loading-screen" role="status">Loading FinSight AI...</div>}><Login /></Suspense>
+  }
 
   return (
     <div className="app-shell">
