@@ -77,7 +77,7 @@ public class DashboardService {
         return response;
     }
 
-    public List<Transaction> getRecentTransactions(Long userId) {
+    public List<TransactionResponse> getRecentTransactions(Long userId) {
 
         return transactionRepository.findAll()
                 .stream()
@@ -86,6 +86,23 @@ public class DashboardService {
                 .sorted(Comparator.comparing(Transaction::getTransactionDate)
                         .reversed())
                 .limit(5)
+                .map(transaction -> {
+                    TransactionResponse dto = new TransactionResponse();
+
+                    dto.setId(transaction.getId());
+                    dto.setDescription(transaction.getDescription());
+                    dto.setAmount(transaction.getAmount());
+                    dto.setType(transaction.getType());
+                    dto.setTransactionDate(transaction.getTransactionDate());
+
+                    dto.setCategoryName(
+                            transaction.getCategory() != null
+                                    ? transaction.getCategory().getName()
+                                    : "Uncategorized"
+                    );
+
+                    return dto;
+                })
                 .toList();
     }
 }

@@ -1,7 +1,7 @@
 package com.finsight.server.controller;
 
 import com.finsight.server.dto.DashboardResponse;
-import com.finsight.server.entity.Transaction;
+import com.finsight.server.dto.TransactionResponse;
 import com.finsight.server.service.DashboardService;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,8 +23,7 @@ public class DashboardController {
     }
 
     @GetMapping("/{userId}/recent")
-    public List<Transaction> getRecentTransactions(
-            @PathVariable Long userId) {
+    public List<TransactionResponse> getRecentTransactions(@PathVariable Long userId) {
         return dashboardService.getRecentTransactions(userId);
     }
 }
