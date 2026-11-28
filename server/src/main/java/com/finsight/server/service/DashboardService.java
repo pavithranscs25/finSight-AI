@@ -1,6 +1,7 @@
 package com.finsight.server.service;
 
 import com.finsight.server.dto.DashboardResponse;
+import com.finsight.server.dto.TransactionResponse;
 import com.finsight.server.entity.Transaction;
 import com.finsight.server.entity.enums.TransactionType;
 import com.finsight.server.repository.TransactionRepository;
@@ -50,7 +51,28 @@ public class DashboardService {
         response.setTotalIncome(totalIncome);
         response.setTotalExpenses(totalExpenses);
         response.setBalance(balance);
-        response.setRecentTransactions(recentTransactions);
+        List<TransactionResponse> recentTransactionResponses =
+                recentTransactions.stream()
+                        .map(transaction -> {
+                            TransactionResponse dto = new TransactionResponse();
+
+                            dto.setId(transaction.getId());
+                            dto.setDescription(transaction.getDescription());
+                            dto.setAmount(transaction.getAmount());
+                            dto.setType(transaction.getType());
+                            dto.setTransactionDate(transaction.getTransactionDate());
+
+                            dto.setCategoryName(
+                                    transaction.getCategory() != null
+                                            ? transaction.getCategory().getName()
+                                            : "Uncategorized"
+                            );
+
+                            return dto;
+                        })
+                        .toList();
+
+        response.setRecentTransactions(recentTransactionResponses);
 
         return response;
     }

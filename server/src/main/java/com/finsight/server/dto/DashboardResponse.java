@@ -1,6 +1,5 @@
 package com.finsight.server.dto;
 
-import com.finsight.server.entity.Transaction;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,7 +13,7 @@ public class DashboardResponse {
     private BigDecimal totalIncome;
     private BigDecimal totalExpenses;
     private BigDecimal balance;
-    private List<Transaction> recentTransactions;
+    private List<TransactionResponse> recentTransactions;
 
     public BigDecimal getTotalIncome() {
         return totalIncome;
@@ -40,11 +39,11 @@ public class DashboardResponse {
         this.balance = balance;
     }
 
-    public List<Transaction> getRecentTransactions() {
+    public List<TransactionResponse> getRecentTransactions() {
         return recentTransactions;
     }
 
-    public void setRecentTransactions(List<Transaction> recentTransactions) {
+    public void setRecentTransactions(List<TransactionResponse> recentTransactions) {
         this.recentTransactions = recentTransactions;
     }
 }
