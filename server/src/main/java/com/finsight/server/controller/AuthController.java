@@ -4,31 +4,32 @@ import com.finsight.server.dto.AuthResponse;
 import com.finsight.server.dto.GoogleLoginRequest;
 import com.finsight.server.service.AuthService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.net.Authenticator;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("api/auth")
+@RequestMapping("/api/auth")
+@CrossOrigin(origins = "*")
 public class AuthController {
 
     private final AuthService authService;
 
-    public AuthController(AuthService authService){
+    public AuthController(AuthService authService) {
         this.authService = authService;
     }
 
     @PostMapping("/google")
-    public AuthResponse validateUser(@RequestBody GoogleLoginRequest request){
+    public ResponseEntity<AuthResponse> googleLogin(
+            @RequestBody GoogleLoginRequest request
+    ) {
         try {
-            String jwtToken = authService.verifyToken(request.getToken());
-            return ResponseEntity.ok(Map.of("token", jwtToken));
-        } catch(Exception e){
-            return ResponseEntity.status(401).body(Map.of("error", e.getMessage));
+            AuthResponse response = authService.googleLogin(request);
+            return ResponseEntity.ok(response);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(401).build();
+
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
         }
     }
-
 }
