@@ -1,16 +1,24 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+import { GoogleOAuthProvider } from '@react-oauth/google'
 import App from './App.jsx'
 import { FinanceProvider } from './context/FinanceContext.jsx'
 import './index.css'
 
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
+const application = (
+  <BrowserRouter>
+    <FinanceProvider>
+      <App />
+    </FinanceProvider>
+  </BrowserRouter>
+)
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <FinanceProvider>
-        <App />
-      </FinanceProvider>
-    </BrowserRouter>
+    {googleClientId
+      ? <GoogleOAuthProvider clientId={googleClientId}>{application}</GoogleOAuthProvider>
+      : application}
   </React.StrictMode>,
 )

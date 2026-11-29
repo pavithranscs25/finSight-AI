@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, BarChart3, Check, ShieldCheck, Sparkles, Wallet } from 'lucide-react'
+import { GoogleLogin } from '@react-oauth/google'
+import { useNavigate } from 'react-router-dom'
 import './Login.css'
 
 function Brand({ light = false }) {
@@ -11,20 +13,7 @@ function Brand({ light = false }) {
   )
 }
 
-function GoogleIcon() {
-  return (
-    <svg aria-hidden="true" className="google-icon" viewBox="0 0 48 48">
-      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" />
-      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94a11.05 11.05 0 0 1-4.8 7.25l7.73 5.99c4.52-4.17 7.11-10.31 7.11-17.71Z" />
-      <path fill="#FBBC05" d="M10.53 28.59a14.39 14.39 0 0 1 0-9.18l-7.98-6.19a23.9 23.9 0 0 0 0 21.56l7.98-6.19Z" />
-      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-5.99c-2.15 1.45-4.9 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" />
-    </svg>
-  )
-}
-
 function FinancePreview() {
-  const bars = [31, 44, 37, 58, 46, 67, 55, 74, 62, 86, 71, 96]
-
   return (
     <div className="preview-wrap" aria-label="Illustrative finance dashboard preview">
       <div className="preview-orbit preview-orbit-one" />
@@ -61,7 +50,62 @@ function FinancePreview() {
 }
 
 export default function Login() {
-  const [message, setMessage] = useState('')
+  const navigate = useNavigate()
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
+
+  async function handleGoogleSuccess(credentialResponse) {
+    const googleIdToken = credentialResponse.credential
+    if (!googleIdToken) {
+      setLoading(false)
+      setError('Google did not return an ID token. Please try signing in again.')
+      return
+    }
+
+    setLoading(true)
+    setError('')
+    try {
+      const response = await fetch('http://localhost:8080/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: googleIdToken }),
+      })
+      const contentType = response.headers.get('content-type') || ''
+      const result = contentType.includes('application/json')
+        ? await response.json()
+        : await response.text()
+
+      if (!response.ok) {
+        const backendMessage = typeof result === 'string'
+          ? result
+          : result?.message || result?.error
+        throw new Error(backendMessage || `Sign-in failed (HTTP ${response.status}). Please try again.`)
+      }
+
+      if (!result || typeof result.token !== 'string' || !result.token
+        || result.id === undefined || result.id === null
+        || typeof result.name !== 'string' || !result.name
+        || typeof result.email !== 'string' || !result.email) {
+        throw new Error('The server response is missing the authentication token or required user details.')
+      }
+
+      const user = {
+        id: result.id,
+        name: result.name,
+        email: result.email,
+        picture: result.picture,
+      }
+      localStorage.setItem('finsight-auth', JSON.stringify({ token: result.token, user }))
+      navigate('/')
+    } catch (requestError) {
+      setError(requestError instanceof TypeError
+        ? 'Could not reach the sign-in server. Check that the backend is running and try again.'
+        : requestError.message || 'Sign-in failed. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <main className="login-page">
@@ -88,12 +132,31 @@ export default function Login() {
             <h2>Your next chapter<br />starts with clarity.</h2>
             <p>Sign in to see your finances from a fresh perspective.</p>
           </div>
-          <button className="google-button" onClick={() => setMessage('Google sign-in will be available here soon.')}>
-            <GoogleIcon />
-            <span>Continue with Google</span>
-            <span className="google-button-arrow">↗</span>
-          </button>
-          {message && <div className="login-message" role="status">{message}</div>}
+          {googleClientId
+            ? <div className={`google-login-container ${loading ? 'google-login-loading' : ''}`} aria-busy={loading}>
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={() => {
+                    setLoading(false)
+                    setError('Google sign-in could not be completed. Please try again.')
+                  }}
+                  click_listener={() => {
+                    setError('')
+                  }}
+                  text="continue_with"
+                  theme="outline"
+                  shape="rectangular"
+                  size="large"
+                  logo_alignment="left"
+                  width={Math.min(400, window.innerWidth <= 680
+                    ? window.innerWidth - 48
+                    : Math.max(200, Math.round(window.innerWidth * 0.4 - 60)))}
+                  containerProps={{ className: 'google-login-button' }}
+                />
+                {loading && <div className="google-login-progress" role="status">Signing you in…</div>}
+              </div>
+            : <div className="login-message" role="alert">Google sign-in is not configured. Set VITE_GOOGLE_CLIENT_ID in the client environment.</div>}
+          {error && <div className="login-message login-error" role="alert">{error}</div>}
           <div className="login-separator"><span>MADE FOR YOUR PEACE OF MIND</span></div>
           <div className="login-assurances">
             <div><span className="assurance-icon"><ShieldCheck size={16} /></span><span><strong>Private by design</strong><small>Your personal finances stay personal.</small></span></div>
