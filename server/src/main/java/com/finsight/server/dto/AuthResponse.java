@@ -8,19 +8,19 @@ import lombok.Setter;
 @Setter
 public class AuthResponse {
 
-    private String idToken;
+    private String token;
     private Long id;
     private String name;
     private String email;
     private String picture;
 
 
-    public String getIdToken() {
-        return idToken;
+    public String getToken() {
+        return token;
     }
 
-    public void setIdToken(String idToken) {
-        this.idToken = idToken;
+    public void setToken(String idToken) {
+        this.token = idToken;
     }
 
     public Long getId() {
