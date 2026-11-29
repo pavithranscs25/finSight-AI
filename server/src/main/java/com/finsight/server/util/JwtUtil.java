@@ -32,5 +32,4 @@ public class JwtUtil {
                 .signWith(getSigningKey())
                 .compact();
     }
-
 }
