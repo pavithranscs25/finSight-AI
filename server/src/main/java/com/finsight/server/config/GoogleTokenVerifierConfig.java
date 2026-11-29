@@ -1,4 +1,28 @@
 package com.finsight.server.config;
 
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
+import com.google.api.client.http.javanet.NetHttpTransport;
+import com.google.api.client.json.gson.GsonFactory;
+import com.google.api.client.util.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.util.Collections;
+
+@Configuration
 public class GoogleTokenVerifierConfig {
+
+    @Value("${google.client.id}")
+    private String googleClientId;
+
+    @Bean
+    public GoogleIdTokenVerifier googleIdTokenVerifier(){
+        return new GoogleIdTokenVerifier.Builder(
+                new NetHttpTransport(),
+                GsonFactory.getDefaultInstance()
+        )
+                .setAudience(Collections.singletonList(googleClientId))
+                .build();
+    }
+
 }
