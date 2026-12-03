@@ -2,13 +2,12 @@
 package com.finsight.server.controller;
 
 import com.finsight.server.service.AIInsightService;
-
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/ai-insights")
-@CrossOrigin(origins = "*")
 public class AIInsightController {
 
     private final AIInsightService aiInsightService;
@@ -17,12 +16,12 @@ public class AIInsightController {
         this.aiInsightService = aiInsightService;
     }
 
-    @GetMapping("/{userId}")
+    @GetMapping
     public ResponseEntity<?> getInsights(
-            @PathVariable Long userId) {
+            @AuthenticationPrincipal Long authenticatedUserId) {
 
         return ResponseEntity.ok(
-                aiInsightService.generateInsights(userId)
+                aiInsightService.generateInsights(authenticatedUserId)
         );
     }
 }

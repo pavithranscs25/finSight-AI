@@ -114,8 +114,8 @@ public class CSVImportService {
                     Category category = categoryRepository
                             .findAll()
                             .stream()
-                            .filter(c -> c.getName()
-                                    .equalsIgnoreCase(categoryName))
+                            .filter(c -> c.getName() != null &&
+                                    c.getName().equalsIgnoreCase(categoryName))
                             .filter(c -> c.getType() == type)
                             .filter(c -> c.getUser() == null ||
                                     c.getUser().getId().equals(userId))

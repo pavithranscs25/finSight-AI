@@ -1,9 +1,11 @@
+
 package com.finsight.server.service;
 
 import com.finsight.server.dto.AnalyticsResponse;
 import com.finsight.server.entity.Transaction;
 import com.finsight.server.entity.enums.TransactionType;
 import com.finsight.server.repository.TransactionRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -18,16 +20,15 @@ public class AnalyticsService {
 
     private final TransactionRepository transactionRepository;
 
-    public AnalyticsService(TransactionRepository transactionRepository){
+    public AnalyticsService(TransactionRepository transactionRepository) {
         this.transactionRepository = transactionRepository;
     }
 
+    // Monthly Analytics
     public AnalyticsResponse getMonthlyAnalytics(Long userId, int month, int year) {
 
-        List<Transaction> transactions = transactionRepository.findAll()
+        List<Transaction> transactions = transactionRepository.findByUserId(userId)
                 .stream()
-                .filter(t -> t.getUser() != null
-                        && t.getUser().getId().equals(userId))
                 .filter(t -> t.getTransactionDate().getMonthValue() == month
                         && t.getTransactionDate().getYear() == year)
                 .toList();
@@ -43,6 +44,7 @@ public class AnalyticsService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         AnalyticsResponse response = new AnalyticsResponse();
+
         response.setMonth(LocalDate.of(year, month, 1).getMonth().name());
         response.setYear(year);
         response.setTotalIncome(totalIncome);
@@ -55,10 +57,8 @@ public class AnalyticsService {
     // Category-wise Analytics
     public List<AnalyticsResponse> getCategoryAnalytics(Long userId) {
 
-        List<Transaction> expenses = transactionRepository.findAll()
+        List<Transaction> expenses = transactionRepository.findByUserId(userId)
                 .stream()
-                .filter(t -> t.getUser() != null
-                        && t.getUser().getId().equals(userId))
                 .filter(t -> t.getType() == TransactionType.EXPENSE)
                 .toList();
 
@@ -102,10 +102,8 @@ public class AnalyticsService {
     // Daily Analytics
     public List<AnalyticsResponse> getDailyAnalytics(Long userId) {
 
-        List<Transaction> expenses = transactionRepository.findAll()
+        List<Transaction> expenses = transactionRepository.findByUserId(userId)
                 .stream()
-                .filter(t -> t.getUser() != null
-                        && t.getUser().getId().equals(userId))
                 .filter(t -> t.getType() == TransactionType.EXPENSE)
                 .toList();
 
@@ -123,8 +121,10 @@ public class AnalyticsService {
                 .sorted(Map.Entry.comparingByKey())
                 .map(entry -> {
                     AnalyticsResponse response = new AnalyticsResponse();
+
                     response.setDate(entry.getKey());
                     response.setTotalExpenses(entry.getValue());
+
                     return response;
                 })
                 .toList();
@@ -133,10 +133,8 @@ public class AnalyticsService {
     // Highest Expense
     public AnalyticsResponse getHighestExpense(Long userId) {
 
-        Transaction highest = transactionRepository.findAll()
+        Transaction highest = transactionRepository.findByUserId(userId)
                 .stream()
-                .filter(t -> t.getUser() != null
-                        && t.getUser().getId().equals(userId))
                 .filter(t -> t.getType() == TransactionType.EXPENSE)
                 .max(Comparator.comparing(Transaction::getAmount))
                 .orElse(null);
@@ -150,6 +148,7 @@ public class AnalyticsService {
         }
 
         response.setHighestExpense(highest.getAmount());
+
         response.setHighestExpenseCategory(
                 highest.getCategory() != null
                         ? highest.getCategory().getName()

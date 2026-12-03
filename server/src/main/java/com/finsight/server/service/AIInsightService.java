@@ -1,4 +1,3 @@
-
 package com.finsight.server.service;
 
 import com.finsight.server.entity.Transaction;
@@ -23,10 +22,12 @@ public class AIInsightService {
             TransactionRepository transactionRepository,
             UserRepository userRepository,
             RestClient.Builder restClientBuilder,
-            @Value("${ml.service.base-url:http://localhost:8000}") String mlServiceUrl) {
+            @Value("${ml.service.base-url:http://localhost:8000}")
+            String mlServiceUrl) {
 
         this.transactionRepository = transactionRepository;
         this.userRepository = userRepository;
+
         this.restClient = restClientBuilder
                 .baseUrl(mlServiceUrl)
                 .build();
@@ -39,11 +40,7 @@ public class AIInsightService {
                         new RuntimeException("User not found"));
 
         List<Transaction> transactions =
-                transactionRepository.findAll()
-                        .stream()
-                        .filter(t -> t.getUser() != null &&
-                                t.getUser().getId().equals(userId))
-                        .toList();
+                transactionRepository.findByUserId(userId);
 
         List<Map<String, Object>> transactionData =
                 transactions.stream().map(transaction -> {
@@ -65,6 +62,7 @@ public class AIInsightService {
                 }).collect(Collectors.toList());
 
         Map<String, Object> requestBody = new HashMap<>();
+
         requestBody.put("userId", userId);
         requestBody.put("transactions", transactionData);
 
