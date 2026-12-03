@@ -22,6 +22,13 @@ public class JwtUtil {
     private long expiration;
 
     private SecretKey getSigningKey() {
+
+        if(secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32){
+            throw new IllegalStateException(
+                    "JWT secret must contain at least 32 bytes"
+            );
+        }
+
         return Keys.hmacShaKeyFor(
                 secret.getBytes(StandardCharsets.UTF_8)
         );

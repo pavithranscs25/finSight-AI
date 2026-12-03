@@ -1,3 +1,4 @@
+
 package com.finsight.server.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -10,6 +11,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class User {
+
         @Id
         @GeneratedValue(strategy = GenerationType.IDENTITY)
         private Long id;
@@ -20,7 +22,7 @@ public class User {
         @Column(nullable = false, unique = true)
         private String email;
 
-        @Column(nullable = false)
+        @Column(nullable = true)
         @JsonIgnore
         private String password;
 }

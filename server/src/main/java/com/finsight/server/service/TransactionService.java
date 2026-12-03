@@ -72,7 +72,8 @@ public class TransactionService {
         Transaction transaction = transactionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Transaction not found"));
 
-        if (!transaction.getUser().getId().equals(userId)) {
+        if (transaction.getUser() == null ||
+                !transaction.getUser().getId().equals(userId)) {
             throw new AccessDeniedException("You cannot access this transaction");
         }
 
