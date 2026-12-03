@@ -36,10 +36,9 @@ public class AuthService {
 
         GoogleIdToken.Payload payload = idToken.getPayload();
 
-        if (Boolean.FALSE.equals(payload.getEmailVerified())) {
+        if (!Boolean.TRUE.equals(payload.getEmailVerified())) {
             throw new IllegalArgumentException("Google email is not verified");
         }
-
         String email = payload.getEmail();
         String name = (String) payload.get("name");
         String picture = (String) payload.get("picture");
