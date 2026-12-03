@@ -1,7 +1,9 @@
+
 package com.finsight.server.service;
 
 import com.finsight.server.entity.Budget;
 import com.finsight.server.repository.BudgetRepository;
+import com.finsight.server.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -10,42 +12,49 @@ import java.util.List;
 public class BudgetService {
 
     private final BudgetRepository budgetRepository;
+    private final UserRepository userRepository;
 
-    public BudgetService(BudgetRepository budgetRepository){
+    public BudgetService(
+            BudgetRepository budgetRepository,
+            UserRepository userRepository
+    ) {
         this.budgetRepository = budgetRepository;
+        this.userRepository = userRepository;
     }
 
-    public List<Budget> getAllBudgets(){
-        return budgetRepository.findAll();
+    public List<Budget> getAllBudgets(Long userId) {
+        return budgetRepository.findByUserId(userId);
     }
 
-    public Budget getById(Long id){
+    public Budget getById(Long id) {
         return budgetRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Budget not found"));
     }
 
-    public Budget createBudget(Budget budget){
+    public Budget createBudget(Budget budget, Long userId) {
+
+        var user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        budget.setUser(user);
+
         return budgetRepository.save(budget);
     }
 
-    public Budget updateBudget(Long id, Budget request){
-        Budget existingbudget = budgetRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Budget not found"));
+    public Budget updateBudget(Long id, Budget request) {
 
-        existingbudget.setAmount(request.getAmount());
-        existingbudget.setCategory(request.getCategory());
-        existingbudget.setMonth(request.getMonth());
-        existingbudget.setUser(request.getUser());
-        existingbudget.setYear(request.getYear());
+        Budget existingBudget = getById(id);
 
-        return budgetRepository.save(existingbudget);
+        existingBudget.setAmount(request.getAmount());
+        existingBudget.setCategory(request.getCategory());
+        existingBudget.setMonth(request.getMonth());
+        existingBudget.setYear(request.getYear());
+
+        return budgetRepository.save(existingBudget);
     }
 
-    public void deleteBudget(Long id){
-        Budget existingBudget = budgetRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Budget not found"));
-
+    public void deleteBudget(Long id) {
+        Budget existingBudget = getById(id);
         budgetRepository.delete(existingBudget);
     }
-
 }
