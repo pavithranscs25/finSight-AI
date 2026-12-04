@@ -23,6 +23,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         this.jwtUtil = jwtUtil;
     }
 
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -34,11 +35,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
+        System.out.println("AUTH HEADER PRESENT: " + (authHeader != null));
+
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
 
             String token = authHeader.substring(7);
 
-            if (jwtUtil.isTokenValid(token)) {
+            boolean valid = jwtUtil.isTokenValid(token);
+
+            System.out.println("JWT TOKEN VALID: " + valid);
+
+            if (valid) {
 
                 Long userId = jwtUtil.getUserIdFromToken(token);
 
@@ -62,4 +69,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         filterChain.doFilter(request, response);
     }
+
+
 }

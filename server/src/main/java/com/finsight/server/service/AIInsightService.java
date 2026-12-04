@@ -11,6 +11,8 @@ import org.springframework.web.client.RestClient;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import org.springframework.http.MediaType;
+
 @Service
 public class AIInsightService {
 
@@ -66,8 +68,17 @@ public class AIInsightService {
         requestBody.put("userId", userId);
         requestBody.put("transactions", transactionData);
 
+        System.out.println("ML REQUEST BODY: " + requestBody);
+        System.out.println("ML REQUEST BODY CLASS: " + requestBody.getClass());
+        System.out.println("ML TRANSACTIONS: " + transactionData.size());
+        System.out.println("TRANSACTION COUNT: " + transactionData.size());
+        System.out.println("REQUEST BODY BEFORE SEND: " + requestBody);
+        System.out.println("TRANSACTION DATA SIZE: " + transactionData.size());
+
         return restClient.post()
                 .uri("/api/insights/analyze")
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
                 .body(requestBody)
                 .retrieve()
                 .body(Object.class);
