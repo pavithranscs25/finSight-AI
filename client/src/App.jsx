@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import Sidebar from './components/Sidebar.jsx'
 import Topbar from './components/Topbar.jsx'
+import { getAuthSession, getAuthenticatedUser } from './api/client.js'
 
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
 const Transactions = lazy(() => import('./pages/Transactions.jsx'))
@@ -12,7 +13,7 @@ const Settings = lazy(() => import('./pages/Settings.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
 
 const pageMeta = {
-  '/': ['Good morning, Aarav', 'MONDAY, MARCH 17, 2025'],
+  '/': ['Your overview', 'YOUR FINANCIAL HOME'],
   '/transactions': ['Transactions', 'YOUR MONEY, IN MOTION'],
   '/analytics': ['Analytics', 'THE BIGGER PICTURE'],
   '/budgets': ['Budgets', 'PLAN WITH PURPOSE'],
@@ -22,11 +23,21 @@ const pageMeta = {
 
 export default function App() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const [title, eyebrow] = pageMeta[pathname] || pageMeta['/']
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  useEffect(() => {
+    const redirectToLogin = () => navigate('/login', { replace: true })
+    window.addEventListener('finsight:unauthorized', redirectToLogin)
+    return () => window.removeEventListener('finsight:unauthorized', redirectToLogin)
+  }, [navigate])
 
   if (pathname === '/login') {
     return <Suspense fallback={<div className="loading-screen" role="status">Loading FinSight AI...</div>}><Login /></Suspense>
+  }
+
+  if (!getAuthSession() || !getAuthenticatedUser()) {
+    return <Navigate to="/login" replace />
   }
 
   return (
@@ -47,7 +58,7 @@ export default function App() {
             </Routes>
           </Suspense>
         </div>
-        <footer className="app-footer"><span>© FinSight AI</span><span>Thoughtful money management, made simple.</span><span><i /> All data stored locally</span></footer>
+        <footer className="app-footer"><span>© FinSight AI</span><span>Thoughtful money management, made simple.</span><span><i /> Account data from your finance service</span></footer>
       </main>
     </div>
   )

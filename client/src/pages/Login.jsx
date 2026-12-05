@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, BarChart3, Check, ShieldCheck, Sparkles, Wallet } from 'lucide-react'
 import { GoogleLogin } from '@react-oauth/google'
 import { useNavigate } from 'react-router-dom'
+import { API_BASE_URL } from '../api/client.js'
 import './Login.css'
 
 function Brand({ light = false }) {
@@ -66,7 +67,7 @@ export default function Login() {
     setLoading(true)
     setError('')
     try {
-      const response = await fetch('http://localhost:8080/api/auth/google', {
+      const response = await fetch(`${API_BASE_URL}/api/auth/google`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token: googleIdToken }),
@@ -97,6 +98,7 @@ export default function Login() {
         picture: result.picture,
       }
       localStorage.setItem('finsight-auth', JSON.stringify({ token: result.token, user }))
+      window.dispatchEvent(new Event('finsight:authenticated'))
       navigate('/')
     } catch (requestError) {
       setError(requestError instanceof TypeError

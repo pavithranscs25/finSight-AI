@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, MoreHorizontal } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Pencil, Trash2 } from 'lucide-react'
 import { categoryColors } from '../data/financeData.js'
 
 export function formatMoney(amount, currency = 'INR', compact = false) {
@@ -14,14 +14,14 @@ export function formatDate(date) {
   return new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(`${date}T00:00:00`))
 }
 
-export default function TransactionTable({ transactions, currency = 'INR', onDelete, compact = false }) {
+export default function TransactionTable({ transactions, currency = 'INR', onDelete, onEdit, compact = false }) {
   const rows = compact ? transactions.slice(0, 5) : transactions
   if (!rows.length) return <div className="empty-state"><div className="empty-state-icon">↗</div><strong>No transactions found</strong><span>Try changing your search or filters.</span></div>
 
   return (
     <div className="table-scroll">
       <table className="transaction-table">
-        <thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>AMOUNT</th><th>TYPE</th>{onDelete && <th />}</tr></thead>
+        <thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>AMOUNT</th><th>TYPE</th>{(onDelete || onEdit) && <th />}</tr></thead>
         <tbody>
           {rows.map((transaction, index) => {
             const income = transaction.type === 'income'
@@ -32,7 +32,10 @@ export default function TransactionTable({ transactions, currency = 'INR', onDel
                 <td className="date-cell">{formatDate(transaction.date)}</td>
                 <td className={`amount-cell ${income ? 'amount-income' : ''}`}>{income ? '+' : '−'}{formatMoney(transaction.amount, currency)}</td>
                 <td><span className={`type-pill ${income ? 'type-income' : 'type-expense'}`}>{income ? <ArrowDownLeft size={13} /> : <ArrowUpRight size={13} />}{income ? 'Income' : 'Expense'}</span></td>
-                {onDelete && <td><button className="row-action" title="Delete transaction" aria-label={`Delete ${transaction.name}`} onClick={() => onDelete(transaction.id)}><MoreHorizontal size={18} /></button></td>}
+                {(onDelete || onEdit) && <td><div className="row-actions">
+                  {onEdit && <button className="row-action" title="Edit transaction" aria-label={`Edit ${transaction.name}`} onClick={() => onEdit(transaction)}><Pencil size={15} /></button>}
+                  {onDelete && <button className="row-action" title="Delete transaction" aria-label={`Delete ${transaction.name}`} onClick={() => onDelete(transaction.id)}><Trash2 size={15} /></button>}
+                </div></td>}
               </tr>
             )
           })}

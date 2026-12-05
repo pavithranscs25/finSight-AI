@@ -17,6 +17,7 @@ export default function Budgets() {
     const limit = Number(amount)
     if (!Number.isFinite(limit) || limit < 1) return
     const targetCategory = showAdd ? category : editing
+    localStorage.setItem('finsight-budgets-user-created', 'true')
     setBudgets(current => current.some(item => item.category === targetCategory)
       ? current.map(item => item.category === targetCategory ? { ...item, limit } : item)
       : [...current, { category: targetCategory, limit, spent: 0, color: '#10b981' }])

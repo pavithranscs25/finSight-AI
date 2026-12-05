@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { Activity, ArrowLeftRight, BarChart3, ChevronDown, CircleHelp, LayoutDashboard, Leaf, Lightbulb, Menu, Settings, WalletCards, X } from 'lucide-react'
+import { getAuthenticatedUser } from '../api/client.js'
 
 const links = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -12,6 +13,9 @@ const links = [
 
 export default function Sidebar() {
   const [open, setOpen] = useState(false)
+  const user = getAuthenticatedUser()
+  const name = user?.name || 'Account'
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase()
   const close = () => setOpen(false)
 
   return (
@@ -25,7 +29,7 @@ export default function Sidebar() {
           <button className="sidebar-close" onClick={close} aria-label="Close navigation"><X size={19} /></button>
         </div>
         <div className="workspace-switcher">
-          <div className="workspace-avatar">AM</div>
+          <div className="workspace-avatar">{initials || 'U'}</div>
           <div className="workspace-label"><strong>Personal space</strong><span>Free plan</span></div>
           <ChevronDown size={16} className="workspace-chevron" />
         </div>
@@ -49,8 +53,8 @@ export default function Sidebar() {
           <NavLink to="/settings" onClick={close} className={({ isActive }) => `nav-link ${isActive ? 'nav-link-active' : ''}`}><Settings size={18} /><span>Settings</span></NavLink>
           <a className="nav-link help-link" href="mailto:hello@finsight.example"><CircleHelp size={18} /><span>Help & support</span></a>
           <div className="sidebar-profile">
-            <div className="profile-avatar">AM</div>
-            <div className="profile-copy"><strong>Aarav Mehta</strong><span>Personal account</span></div>
+            <div className="profile-avatar">{initials || 'U'}</div>
+            <div className="profile-copy"><strong>{name}</strong><span>Personal account</span></div>
             <ChevronDown size={15} />
           </div>
         </div>

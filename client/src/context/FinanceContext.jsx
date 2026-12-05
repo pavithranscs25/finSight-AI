@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { initialBudgets, initialTransactions } from '../data/financeData.js'
+import { getAuthenticatedUser } from '../api/client.js'
+import { initialBudgets } from '../data/financeData.js'
 
 const FinanceContext = createContext(null)
 
@@ -13,29 +14,65 @@ function readStorage(key, fallback) {
   }
 }
 
-export function FinanceProvider({ children }) {
-  const [transactions, setTransactions] = useState(() => readStorage('finsight-transactions', initialTransactions))
-  const [budgets, setBudgets] = useState(() => readStorage('finsight-budgets', initialBudgets))
-  const [settings, setSettings] = useState(() => readStorage('finsight-settings', {
-    name: 'Aarav Mehta',
-    email: 'aarav.mehta@email.com',
-    currency: 'INR',
-    weeklySummary: true,
-    budgetAlerts: true,
-  }))
+function readBudgets() {
+  const savedBudgets = readStorage('finsight-budgets', [])
+  if (!Array.isArray(savedBudgets) || localStorage.getItem('finsight-budgets-user-created') === 'true') {
+    return Array.isArray(savedBudgets) ? savedBudgets : []
+  }
 
-  useEffect(() => localStorage.setItem('finsight-transactions', JSON.stringify(transactions)), [transactions])
+  return savedBudgets.filter(budget => {
+    const sample = initialBudgets.find(item => item.category === budget.category)
+    return !sample
+      || Number(budget.limit) !== sample.limit
+      || Number(budget.spent) !== sample.spent
+      || budget.color !== sample.color
+  })
+}
+
+export function FinanceProvider({ children }) {
+  const [budgets, setBudgets] = useState(readBudgets)
+  const [settings, setSettings] = useState(() => {
+    const user = getAuthenticatedUser()
+    return {
+      ...readStorage('finsight-settings', {}),
+      name: user?.name || '',
+      email: user?.email || '',
+      currency: readStorage('finsight-settings', {}).currency || 'INR',
+      weeklySummary: readStorage('finsight-settings', {}).weeklySummary ?? true,
+      budgetAlerts: readStorage('finsight-settings', {}).budgetAlerts ?? true,
+    }
+  })
+
+  useEffect(() => {
+    localStorage.removeItem('finsight-transactions')
+    const refreshAccount = () => {
+      const user = getAuthenticatedUser()
+      setSettings(current => ({
+        ...current,
+        name: user?.name || '',
+        email: user?.email || '',
+      }))
+    }
+    window.addEventListener('finsight:authenticated', refreshAccount)
+    window.addEventListener('finsight:unauthorized', refreshAccount)
+    return () => {
+      window.removeEventListener('finsight:authenticated', refreshAccount)
+      window.removeEventListener('finsight:unauthorized', refreshAccount)
+    }
+  }, [])
   useEffect(() => localStorage.setItem('finsight-budgets', JSON.stringify(budgets)), [budgets])
-  useEffect(() => localStorage.setItem('finsight-settings', JSON.stringify(settings)), [settings])
+  useEffect(() => localStorage.setItem('finsight-settings', JSON.stringify({
+    currency: settings.currency,
+    weeklySummary: settings.weeklySummary,
+    budgetAlerts: settings.budgetAlerts,
+  })), [settings.currency, settings.weeklySummary, settings.budgetAlerts])
 
   const value = useMemo(() => ({
-    transactions,
-    setTransactions,
     budgets,
     setBudgets,
     settings,
     setSettings,
-  }), [transactions, budgets, settings])
+  }), [budgets, settings])
 
   return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>
 }
