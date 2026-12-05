@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Bell, Check, ChevronRight, CircleHelp, Globe2, LockKeyhole, UserRound } from 'lucide-react'
 import { useFinance } from '../context/FinanceContext.jsx'
+import './Settings.css'
 
 export default function Settings() {
   const { settings, setSettings } = useFinance()
@@ -16,7 +17,7 @@ export default function Settings() {
       <div className="settings-sections">
         <section className="panel settings-panel" id="profile"><div className="settings-panel-heading"><div className="settings-icon"><UserRound size={17} /></div><div><h3>Personal profile</h3><p>A little about you.</p></div></div>
           <div className="profile-edit"><div className="large-avatar">AM<span /></div><div><strong>{settings.name}</strong><span>Profile photo</span></div></div>
-          <div className="settings-form-row"><label className="form-field">Full name<input value={settings.name} onChange={event => update('name', event.target.value)} /></label><label className="form-field">Email address<input type="email" value={settings.email} onChange={event => update('email', event.target.value)} /></label></div>
+          <div className="settings-form-row"><label className="form-field">Full name<input value={settings.name} onChange={event => update('name', event.target.value)} /></label><div className="form-field"><span>Email address</span><div className="profile-email-value">{settings.email}</div></div></div>
         </section>
         <section className="panel settings-panel" id="preferences"><div className="settings-panel-heading"><div className="settings-icon setting-icon-green"><Globe2 size={17} /></div><div><h3>Preferences</h3><p>Choose how your money is displayed.</p></div></div>
           <label className="setting-select-row"><span><strong>Display currency</strong><small>Used across your dashboard and reports.</small></span><select value={settings.currency} onChange={event => update('currency', event.target.value)}><option value="INR">Indian Rupee (₹ INR)</option><option value="USD">US Dollar ($ USD)</option><option value="EUR">Euro (€ EUR)</option><option value="GBP">British Pound (£ GBP)</option></select></label>

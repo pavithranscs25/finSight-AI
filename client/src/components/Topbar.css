@@ -1,0 +1,138 @@
+.topbar-notifications {
+  position: relative;
+}
+
+.notification-button {
+  cursor: pointer;
+}
+
+.notification-button:focus-visible,
+.notifications-close:focus-visible,
+.notifications-insights-link:focus-visible {
+  outline: 2px solid #10a77e;
+  outline-offset: 2px;
+}
+
+.notifications-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 20;
+  width: 296px;
+  padding: 14px;
+  border: 1px solid #e8ebef;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 14px 36px #1623341a;
+}
+
+.notifications-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 11px;
+  border-bottom: 1px solid #edf0f3;
+  color: #344154;
+  font-size: 13px;
+}
+
+.notifications-close {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #8993a0;
+  cursor: pointer;
+}
+
+.notifications-close:hover {
+  background: #f4f6f7;
+  color: #475569;
+}
+
+.notifications-empty {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 20px 8px 17px;
+  text-align: center;
+}
+
+.notifications-empty-icon,
+.notifications-insights-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #128b6b;
+  background: #eaf7f2;
+}
+
+.notifications-empty-icon {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+}
+
+.notifications-empty strong {
+  color: #3c4859;
+  font-size: 11px;
+}
+
+.notifications-empty p {
+  margin: 0;
+  color: #8b95a2;
+  font-size: 10px;
+}
+
+.notifications-insights-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #edf0f3;
+  border-radius: 9px;
+  color: #657184;
+  text-decoration: none;
+}
+
+.notifications-insights-link:hover {
+  border-color: #dcefe8;
+  background: #f8fcfa;
+}
+
+.notifications-insights-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.notifications-insights-link>span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+}
+
+.notifications-insights-link strong {
+  color: #435166;
+  font-size: 10px;
+}
+
+.notifications-insights-link small {
+  color: #929ba7;
+  font-size: 9px;
+}
+
+.notifications-insights-link>svg {
+  color: #9aa3af;
+}
+
+@media (max-width: 390px) {
+  .notifications-popover {
+    width: min(296px, calc(100vw - 28px));
+    right: -44px;
+  }
+}
