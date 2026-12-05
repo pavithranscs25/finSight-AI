@@ -14,13 +14,18 @@ function readStorage(key, fallback) {
   }
 }
 
-function readBudgets() {
-  const savedBudgets = readStorage('finsight-budgets', [])
-  if (!Array.isArray(savedBudgets) || localStorage.getItem('finsight-budgets-user-created') === 'true') {
-    return Array.isArray(savedBudgets) ? savedBudgets : []
-  }
+function budgetStorageKey(userId) {
+  return `finsight-budgets:${userId}`
+}
+
+function readBudgets(userId) {
+  if (userId === undefined || userId === null || userId === '') return []
+
+  const savedBudgets = readStorage(budgetStorageKey(userId), [])
+  if (!Array.isArray(savedBudgets)) return []
 
   return savedBudgets.filter(budget => {
+    if (!budget || typeof budget !== 'object') return false
     const sample = initialBudgets.find(item => item.category === budget.category)
     return !sample
       || Number(budget.limit) !== sample.limit
@@ -30,7 +35,8 @@ function readBudgets() {
 }
 
 export function FinanceProvider({ children }) {
-  const [budgets, setBudgets] = useState(readBudgets)
+  const [budgetUserId, setBudgetUserId] = useState(() => getAuthenticatedUser()?.id ?? null)
+  const [budgets, setBudgets] = useState(() => readBudgets(getAuthenticatedUser()?.id))
   const [settings, setSettings] = useState(() => {
     const user = getAuthenticatedUser()
     return {
@@ -47,6 +53,9 @@ export function FinanceProvider({ children }) {
     localStorage.removeItem('finsight-transactions')
     const refreshAccount = () => {
       const user = getAuthenticatedUser()
+      const userId = user?.id ?? null
+      setBudgetUserId(userId)
+      setBudgets(readBudgets(userId))
       setSettings(current => ({
         ...current,
         name: user?.name || '',
@@ -60,7 +69,10 @@ export function FinanceProvider({ children }) {
       window.removeEventListener('finsight:unauthorized', refreshAccount)
     }
   }, [])
-  useEffect(() => localStorage.setItem('finsight-budgets', JSON.stringify(budgets)), [budgets])
+  useEffect(() => {
+    if (budgetUserId === null) return
+    localStorage.setItem(budgetStorageKey(budgetUserId), JSON.stringify(budgets))
+  }, [budgets, budgetUserId])
   useEffect(() => localStorage.setItem('finsight-settings', JSON.stringify({
     currency: settings.currency,
     weeklySummary: settings.weeklySummary,

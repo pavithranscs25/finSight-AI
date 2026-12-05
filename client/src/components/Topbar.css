@@ -6,6 +6,34 @@
   cursor: pointer;
 }
 
+.topbar-logout {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid #e8ebef;
+  border-radius: 7px;
+  background: #fff;
+  color: #596475;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.topbar-logout:hover {
+  border-color: #f0d7d7;
+  background: #fff8f8;
+  color: #b54747;
+}
+
+.topbar-logout:focus-visible {
+  outline: 2px solid #10a77e;
+  outline-offset: 2px;
+}
+
 .notification-button:focus-visible,
 .notifications-close:focus-visible,
 .notifications-insights-link:focus-visible {
@@ -131,6 +159,13 @@
 }
 
 @media (max-width: 390px) {
+  .topbar-logout {
+    height: 32px;
+    gap: 5px;
+    padding: 0 8px;
+    font-size: 8px;
+  }
+
   .notifications-popover {
     width: min(296px, calc(100vw - 28px));
     right: -44px;

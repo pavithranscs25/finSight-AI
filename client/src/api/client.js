@@ -32,6 +32,10 @@ function expireSession() {
   window.dispatchEvent(new Event('finsight:unauthorized'))
 }
 
+export function logout() {
+  expireSession()
+}
+
 function errorMessage(status) {
   if (status === 401) return 'Your session has expired. Please sign in again.'
   if (status === 403) return 'You do not have permission to access this information.'

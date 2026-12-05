@@ -17,7 +17,6 @@ export default function Budgets() {
     const limit = Number(amount)
     if (!Number.isFinite(limit) || limit < 1) return
     const targetCategory = showAdd ? category : editing
-    localStorage.setItem('finsight-budgets-user-created', 'true')
     setBudgets(current => current.some(item => item.category === targetCategory)
       ? current.map(item => item.category === targetCategory ? { ...item, limit } : item)
       : [...current, { category: targetCategory, limit, spent: 0, color: '#10b981' }])
@@ -29,6 +28,7 @@ export default function Budgets() {
   const totalSpent = budgets.reduce((sum, item) => sum + item.spent, 0)
   const closeToLimit = budgets.filter(item => item.spent / item.limit >= 0.8).length
   const availableCategories = expenseCategories.filter(option => !budgets.some(item => item.category === option))
+  const currentMonth = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric' }).format(new Date()).toUpperCase()
 
   function openAddBudget() {
     if (!availableCategories.length) return
@@ -45,7 +45,7 @@ export default function Budgets() {
       <article className="budget-overview-card"><div className="budget-overview-top"><span>ON TRACK</span><span className="budget-overview-icon overview-green"><Check size={18} /></span></div><strong>{budgets.length - closeToLimit}<small> / {budgets.length}</small></strong><span className="budget-overview-caption">categories looking healthy</span><div className="budget-status-note"><span className="status-dot" /> Nice work keeping an eye on things.</div></article>
       <article className="budget-overview-card"><div className="budget-overview-top"><span>NEEDS A LOOK</span><span className="budget-overview-icon overview-amber"><AlertTriangle size={18} /></span></div><strong>{closeToLimit}<small> {closeToLimit === 1 ? 'category' : 'categories'}</small></strong><span className="budget-overview-caption">at 80% or more of their limit</span><div className="budget-status-note">{closeToLimit ? 'A gentle nudge to check your pace.' : 'No budget alerts right now.'}</div></article>
     </section>
-    <div className="budgets-section-heading"><div><h3>Your category budgets</h3><p>Progress resets at the beginning of each month.</p></div><span className="chart-period">MARCH 2025</span></div>
+    <div className="budgets-section-heading"><div><h3>Your category budgets</h3><p>Progress resets at the beginning of each month.</p></div><span className="chart-period">{currentMonth}</span></div>
     <section className="budget-grid">{budgets.map(item => {
       const percent = item.limit ? Math.round(item.spent / item.limit * 100) : 0
       const warning = percent >= 80
@@ -56,7 +56,7 @@ export default function Budgets() {
         <div className="budget-card-footer">{warning ? <span className="budget-warning"><AlertTriangle size={13} /> {percent >= 100 ? 'Limit reached' : 'Getting close'}</span> : <span>{formatMoney(Math.max(0, item.limit - item.spent), settings.currency)} remaining</span>}<strong>{percent}%</strong></div>
       </article>
     })}<button className="add-budget-card" onClick={openAddBudget} disabled={!availableCategories.length}><span><Plus size={20} /></span><strong>Add a category budget</strong><small>Give another spending category a little structure.</small><ArrowRight size={16} className="add-budget-arrow" /></button></section>
-    <div className="budget-disclaimer"><AlertTriangle size={15} /> Budget spending reflects the sample transactions in your account.</div>
+    <div className="budget-disclaimer"><AlertTriangle size={15} /> Budgets you create are stored in this browser.</div>
     {(editing !== null || showAdd) && <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) { setEditing(null); setShowAdd(false) } }}><form className="modal-card" onSubmit={saveBudget}>
       <div className="modal-heading"><div><span className="eyebrow">MONTHLY PLANNING</span><h3>{editing ? `Update ${editing} budget` : 'Create a category budget'}</h3></div><button type="button" className="icon-button" onClick={() => { setEditing(null); setShowAdd(false) }} aria-label="Close"><Plus size={18} className="close-icon" /></button></div>
       {showAdd && <label className="form-field">Category<select required value={category} onChange={event => setCategory(event.target.value)}>{availableCategories.map(option => <option key={option}>{option}</option>)}</select></label>}

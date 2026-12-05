@@ -1,0 +1,16 @@
+.sidebar {
+  overflow-y: auto;
+  scrollbar-color: #344252 transparent;
+  scrollbar-width: thin;
+}
+
+.sidebar-bottom {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-top: 22px;
+}
+
+.sidebar-bottom .sidebar-profile {
+  margin-top: auto;
+}

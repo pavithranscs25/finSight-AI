@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bell, ChevronDown, ChevronRight, Sparkles, X } from 'lucide-react'
+import { Bell, ChevronRight, LogOut, Sparkles, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { getAuthenticatedUser } from '../api/client.js'
+import { logout } from '../api/client.js'
 import './Topbar.css'
 
 export default function Topbar({ title, eyebrow }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const notificationsRef = useRef(null)
-  const user = getAuthenticatedUser()
-  const name = user?.name || 'Account'
-  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase()
   const month = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric' }).format(new Date())
 
   useEffect(() => {
@@ -71,7 +68,10 @@ export default function Topbar({ title, eyebrow }) {
             </Link>
           </div>}
         </div>
-        <Link to="/settings" className="topbar-user"><div className="profile-avatar">{initials || 'U'}</div><span>{name.split(' ')[0]}</span><ChevronDown size={14} /></Link>
+        <button type="button" className="topbar-logout" onClick={logout}>
+          <LogOut size={15} />
+          <span>Log out</span>
+        </button>
       </div>
     </header>
   )
