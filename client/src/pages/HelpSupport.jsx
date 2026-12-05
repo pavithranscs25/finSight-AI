@@ -62,6 +62,15 @@ const shortcuts = [
   { to: '/insights', title: 'AI insights', description: 'View account analysis', icon: Lightbulb },
 ]
 
+const capabilities = [
+  { to: '/', title: 'Dashboard', description: 'View income, expenses, balance, and recent transactions from your account.' },
+  { to: '/transactions', title: 'Transactions', description: 'Search, filter, add, edit, delete, and import or export transactions.' },
+  { to: '/analytics', title: 'Analytics', description: 'Explore spending trends, category totals, and income compared with expenses.' },
+  { to: '/budgets', title: 'Budgets', description: 'Create monthly limits for spending categories. Budgets are saved in this browser.' },
+  { to: '/insights', title: 'AI Insights', description: 'Review analysis and financial messages based on your recorded activity.' },
+  { to: '/settings', title: 'Settings', description: 'Choose a display currency and manage your app preferences.' },
+]
+
 export default function HelpSupport() {
   const [query, setQuery] = useState('')
   const [openQuestion, setOpenQuestion] = useState(null)
@@ -97,6 +106,18 @@ export default function HelpSupport() {
             <ArrowRight size={15} />
           </Link>
         ))}
+      </section>
+
+      <section className="help-capabilities">
+        <div className="help-section-heading">
+          <div><span className="eyebrow">FINSIGHT AI FEATURES</span><h2>What you can do on this website</h2></div>
+        </div>
+        <p className="help-capabilities-intro">FinSight AI brings your personal finance tools together in one place. You can:</p>
+        <ul className="help-capabilities-list">
+          {capabilities.map(({ to, title, description }) => (
+            <li key={to}><Link to={to}>{title}</Link> — {description}</li>
+          ))}
+        </ul>
       </section>
 
       <section className="help-faq-section">
