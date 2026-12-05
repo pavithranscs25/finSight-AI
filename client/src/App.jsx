@@ -10,6 +10,7 @@ const Analytics = lazy(() => import('./pages/Analytics.jsx'))
 const Budgets = lazy(() => import('./pages/Budgets.jsx'))
 const Insights = lazy(() => import('./pages/Insights.jsx'))
 const Settings = lazy(() => import('./pages/Settings.jsx'))
+const HelpSupport = lazy(() => import('./pages/HelpSupport.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
 
 const pageMeta = {
@@ -19,6 +20,7 @@ const pageMeta = {
   '/budgets': ['Budgets', 'PLAN WITH PURPOSE'],
   '/insights': ['AI insights', 'A LITTLE MORE CLARITY'],
   '/settings': ['Settings', 'MAKE IT YOURS'],
+  '/help': ['Help & support', 'HERE WHEN YOU NEED US'],
 }
 
 export default function App() {
@@ -54,6 +56,7 @@ export default function App() {
               <Route path="/budgets" element={<Budgets />} />
               <Route path="/insights" element={<Insights />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/help" element={<HelpSupport />} />
               <Route path="*" element={<Dashboard />} />
             </Routes>
           </Suspense>

@@ -1,0 +1,284 @@
+.help-hero {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  overflow: hidden;
+  padding: 25px;
+  border: 1px solid #e4eee9;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #f1f8f4, #fbfdfc 70%);
+}
+
+.help-hero-icon {
+  z-index: 1;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  background: #e2f2eb;
+  color: #128c6b;
+}
+
+.help-hero-copy {
+  z-index: 1;
+  width: min(100%, 560px);
+}
+
+.help-hero-copy h2,
+.help-section-heading h2 {
+  margin: 6px 0;
+  color: #273448;
+  font: 700 18px Manrope, sans-serif;
+  letter-spacing: -.35px;
+}
+
+.help-hero-copy p {
+  margin: 0 0 16px;
+  color: #87938f;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.help-hero-decoration {
+  position: absolute;
+  right: 24px;
+  bottom: -17px;
+  color: #dceee5;
+}
+
+.help-search {
+  height: 39px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 11px;
+  border: 1px solid #e6ece9;
+  border-radius: 7px;
+  background: #fff;
+  color: #8e9a95;
+}
+
+.help-search:focus-within {
+  border-color: #57bd9d;
+  box-shadow: 0 0 0 3px #15a77c13;
+}
+
+.help-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  color: #3e4b5c;
+  font: inherit;
+  font-size: 10px;
+}
+
+.help-search input::placeholder {
+  color: #a4ada8;
+}
+
+.help-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 22px;
+}
+
+.help-shortcut {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 11px;
+  color: #94a0aa;
+  text-decoration: none;
+  transition: border-color .15s, transform .15s;
+}
+
+.help-shortcut:hover {
+  transform: translateY(-1px);
+  border-color: #cfe7dc;
+}
+
+.help-shortcut-icon {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: #eef7f2;
+  color: #169775;
+}
+
+.help-shortcut-copy {
+  min-width: 0;
+  display: grid;
+  flex: 1;
+  gap: 4px;
+}
+
+.help-shortcut-copy strong {
+  overflow: hidden;
+  color: #435166;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.help-shortcut-copy small {
+  color: #98a2ad;
+  font-size: 8px;
+  line-height: 1.4;
+}
+
+.help-faq-section {
+  max-width: 820px;
+}
+
+.help-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.help-section-heading h2 {
+  margin-bottom: 0;
+  font-size: 15px;
+}
+
+.help-section-heading>span {
+  padding-bottom: 2px;
+  color: #98a2ad;
+  font-size: 9px;
+}
+
+.help-faq-list {
+  overflow: hidden;
+  border: 1px solid #eceff2;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.help-faq-item + .help-faq-item {
+  border-top: 1px solid #f0f2f4;
+}
+
+.help-faq-item>button {
+  width: 100%;
+  min-height: 61px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 15px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.help-faq-item>button:hover,
+.help-faq-open>button {
+  background: #fbfcfc;
+}
+
+.help-faq-item>button>span:first-child {
+  display: grid;
+  gap: 5px;
+}
+
+.help-faq-item small {
+  color: #139873;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.help-faq-item strong {
+  color: #435166;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.help-faq-toggle {
+  width: 23px;
+  height: 23px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  border: 1px solid #e9edef;
+  border-radius: 50%;
+  color: #778392;
+  font-size: 15px;
+}
+
+.help-faq-item>p {
+  max-width: 690px;
+  margin: -2px 45px 15px 15px;
+  color: #7f8b98;
+  font-size: 9px;
+  line-height: 1.7;
+}
+
+.help-no-results {
+  padding: 25px 15px;
+  color: #8994a1;
+  text-align: center;
+  font-size: 10px;
+}
+
+@media (max-width: 900px) {
+  .help-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .help-hero {
+    gap: 11px;
+    padding: 17px 14px;
+  }
+
+  .help-hero-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .help-hero-copy h2 {
+    font-size: 15px;
+  }
+
+  .help-hero-decoration {
+    right: -15px;
+    opacity: .6;
+  }
+
+  .help-shortcuts {
+    gap: 8px;
+  }
+
+  .help-shortcut {
+    gap: 7px;
+    padding: 10px 8px;
+  }
+
+  .help-shortcut-icon {
+    width: 27px;
+    height: 27px;
+  }
+
+  .help-shortcut-copy small {
+    font-size: 7px;
+  }
+
+  .help-faq-item>button {
+    min-height: 57px;
+    padding: 9px 11px;
+  }
+
+  .help-faq-item>p {
+    margin: -1px 40px 13px 11px;
+  }
+}

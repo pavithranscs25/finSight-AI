@@ -51,7 +51,7 @@ export default function Sidebar() {
         </div>
         <div className="sidebar-bottom">
           <NavLink to="/settings" onClick={close} className={({ isActive }) => `nav-link ${isActive ? 'nav-link-active' : ''}`}><Settings size={18} /><span>Settings</span></NavLink>
-          <a className="nav-link help-link" href="mailto:hello@finsight.example"><CircleHelp size={18} /><span>Help & support</span></a>
+          <NavLink to="/help" onClick={close} className={({ isActive }) => `nav-link help-link ${isActive ? 'nav-link-active' : ''}`}><CircleHelp size={18} /><span>Help & support</span></NavLink>
           <div className="sidebar-profile">
             <div className="profile-avatar">{initials || 'U'}</div>
             <div className="profile-copy"><strong>{name}</strong><span>Personal account</span></div>
